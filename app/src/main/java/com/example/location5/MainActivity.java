@@ -121,11 +121,12 @@ public class MainActivity extends AppCompatActivity {
         public void onLocationChanged(Location location) {
             //
             System.out.println("===>" + location.getLongitude() + "|" + location.getLatitude());
-            //latitude.setText(Double.toString(location.getLatitude()));
-            latitude.setText(String.format(Locale.US, "%.6f", location.getLatitude()));
+            latitude.setText(Double.toString(location.getLatitude()));
+
 
             longtitude.setText(Double.toString(location.getLongitude()));
-            altitude.setText(Double.toString(location.getAltitude()));
+            //altitude.setText(Double.toString(location.getAltitude()));
+            altitude.setText(String.format(Locale.US, "%.6f", location.getAltitude()));
             speed.setText(Float.toString(location.getSpeed()));		//add this for speed info
             //textView_position.setText("Long :" + location.getLongitude() + "\n" + "Lat  :" + location.getLatitude()
             //        + "\n" + "Alti :" + location.getAltitude());
