@@ -40,6 +40,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Locale;
 
 import static com.example.location5.R.id.latitude_value;
 public class MainActivity extends AppCompatActivity {
