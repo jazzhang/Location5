@@ -14,7 +14,9 @@
 
     <TableLayout
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:shrinkColumns="1,2"
+        android:stretchColumns="0,1,2">
 
         <TableRow>
 
@@ -28,9 +30,8 @@
 
             <TextView
                 android:id="@+id/latitude_value"
-                android:layout_width="140dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:maxLines="1"
                 android:textAlignment="viewStart"
                 android:textAppearance="?android:attr/textAppearanceLarge"
                 android:textSize="15sp" />
@@ -48,9 +49,8 @@
 
             <TextView
                 android:id="@+id/longtitude_value"
-                android:layout_width="140dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:maxLines="1"
                 android:textAlignment="viewStart"
                 android:textAppearance="?android:attr/textAppearanceLarge"
                 android:textSize="15sp" />
@@ -68,9 +68,8 @@
 
             <TextView
                 android:id="@+id/altitude_value"
-                android:layout_width="140dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:maxLines="1"
                 android:textAlignment="viewStart"
                 android:textAppearance="?android:attr/textAppearanceLarge"
                 android:textSize="15sp" />
@@ -88,9 +87,8 @@
 
             <TextView
                 android:id="@+id/TTFF_value"
-                android:layout_width="140dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:maxLines="1"
                 android:textAlignment="viewStart"
                 android:textAppearance="?android:attr/textAppearanceLarge"
                 android:textSize="15sp" />
@@ -107,10 +105,8 @@
 
             <TextView
                 android:id="@+id/speed"
-                android:layout_width="140dp"
-                android:layout_height="wrap_content"
-                android:maxLines="1"
-                android:textAlignment="viewStart"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:textAppearance="?android:attr/textAppearanceLarge"
                 android:textSize="15sp" />
         </TableRow>
@@ -127,9 +123,8 @@
 
             <TextView
                 android:id="@+id/inused_total"
-                android:layout_width="140dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:maxLines="1"
                 android:textAlignment="viewStart"
                 android:textAppearance="?android:attr/textAppearanceLarge"
                 android:textSize="15sp" />
