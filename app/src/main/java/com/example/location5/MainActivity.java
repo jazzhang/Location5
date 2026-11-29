@@ -1,12 +1,11 @@
 package com.example.location5;
 
-import android.Manifest;
+
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
 import android.content.Context;
-import android.content.Intent;
-import android.content.pm.PackageManager;
+
 import android.location.GnssMeasurement;
 import android.location.GnssMeasurementsEvent;
 import android.location.GnssStatus;
@@ -14,12 +13,12 @@ import android.location.GnssStatus;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Bundle;
-import android.provider.Settings;
 
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.WindowManager;
 import android.widget.ListView;
 import android.widget.SimpleAdapter;
 import android.widget.TextView;
@@ -51,6 +50,7 @@ public class MainActivity extends AppCompatActivity {
     public TextView latitude;
     public TextView longtitude;
     public TextView altitude;
+	public TextView speed;
     public TextView TTFF;
     public TextView inused_total;
     public boolean isrunning = false;
@@ -72,8 +72,11 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         setContentView(R.layout.activity_main);
         requestPermissions(PERMISSIONS_list);
+
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         locationManager = (LocationManager) this.getSystemService(Context.LOCATION_SERVICE);
 
@@ -83,6 +86,7 @@ public class MainActivity extends AppCompatActivity {
         altitude = (TextView) findViewById(R.id.altitude_value);
         TTFF = (TextView) findViewById(R.id.TTFF_value);
         inused_total = (TextView) findViewById(R.id.inused_total);
+        speed =  (TextView) findViewById(R.id.speed);
 
         SetGnssstatus();
         // set the list view
@@ -95,8 +99,8 @@ public class MainActivity extends AppCompatActivity {
         item.put("band", "BAND");
         item.put("el", "EL");
         item.put("az", "AZ");
-        item.put("alm", "ALM");
-        item.put("eph", "EPH");
+        item.put("alm", "Alm");
+        item.put("eph", "Eph");
         item.put("used_in_fix", R.mipmap.ic_selected);
         svData.add(item);
 
@@ -116,9 +120,12 @@ public class MainActivity extends AppCompatActivity {
         public void onLocationChanged(Location location) {
             //
             System.out.println("===>" + location.getLongitude() + "|" + location.getLatitude());
-            latitude.setText(Double.toString(location.getLatitude()));
+            //latitude.setText(Double.toString(location.getLatitude()));
+            latitude.setText(String.format(Locale.US, "%.6f", location.getLatitude()));
+
             longtitude.setText(Double.toString(location.getLongitude()));
             altitude.setText(Double.toString(location.getAltitude()));
+            speed.setText(Float.toString(location.getSpeed()));		//add this for speed info
             //textView_position.setText("Long :" + location.getLongitude() + "\n" + "Lat  :" + location.getLatitude()
             //        + "\n" + "Alti :" + location.getAltitude());
         }
@@ -160,8 +167,8 @@ public class MainActivity extends AppCompatActivity {
                 item1.put("band", "BAND");
                 item1.put("el", "EL");
                 item1.put("az", "AZ");
-                item1.put("alm", "ALM");
-                item1.put("eph", "EPH");
+                item1.put("alm", "Alm");
+                item1.put("eph", "Eph");
                 item1.put("used_in_fix", R.mipmap.ic_selected);
 
                 svData.add(item1);
@@ -172,8 +179,8 @@ public class MainActivity extends AppCompatActivity {
                     Map<String, Object> item = new HashMap<String, Object>();
                     //item.put("prn", Integer.toString(status.getSvid(i)));   //prn
                     item.put("snr", Float.toString(status.getCn0DbHz(i)));
-                    item.put("el", String.format("%.2f", status.getElevationDegrees(i)) + "°");
-                    item.put("az", String.format("%.2f", status.getAzimuthDegrees(i)) + "°");
+                    item.put("el", String.format("%.0f", status.getElevationDegrees(i)) + "°");
+                    item.put("az", String.format("%.0f", status.getAzimuthDegrees(i)) + "°");
                     //item.put("used_in_fix", Boolean.toString(status.usedInFix(i)));
                     boolean used1 = status.usedInFix(i);
                     if (used1) {
@@ -184,15 +191,15 @@ public class MainActivity extends AppCompatActivity {
                     }
                     boolean has_alm = status.hasAlmanacData(i);
                     if (has_alm) {
-                        item.put("alm", "√");
+                        item.put("alm", " √");
                     } else {
-                        item.put("alm", "×");
+                        item.put("alm", " -");
                     }
                     boolean has_eph = status.hasEphemerisData(i);
                     if (has_eph) {
-                        item.put("eph", "√");
+                        item.put("eph", " √");
                     } else {
-                        item.put("eph", "×");
+                        item.put("eph", " -");
                     }
                     int temp = status.getConstellationType(i);
                     //System.out.println("<<<<<<<<<<<<<<<<<<<<<<");
@@ -255,6 +262,7 @@ public class MainActivity extends AppCompatActivity {
         this.altitude.setText("0");
         this.TTFF.setText("0");
         this.inused_total.setText("0/0");
+        this.speed.setText("0");
     }
 
     private GnssMeasurementsEvent.Callback eventlister = new GnssMeasurementsEvent.Callback() {
@@ -312,7 +320,7 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(getApplicationContext(), "Start to Fix", Toast.LENGTH_SHORT).show();
                 System.out.println("====>Start\n");
                 SetGnssstatus();
-                start_log();
+                //start_log();
                 // Here we might start a background refresh task
                 return true;
 
@@ -323,7 +331,7 @@ public class MainActivity extends AppCompatActivity {
                 locationManager.removeUpdates(locationListener);
                 Toast.makeText(getApplicationContext(), "End to Fix", Toast.LENGTH_SHORT).show();
                 System.out.println("====>end\n");
-                stop_log();
+                //stop_log();
                 return true;
 
             case R.id.clear_aiding_data:
@@ -332,13 +340,13 @@ public class MainActivity extends AppCompatActivity {
                 extras.putBoolean("all", true);
                 if (locationManager.sendExtraCommand("gps", "delete_aiding_data", extras)) {
                     System.out.println("==>Delete aiding data");
-                    Toast.makeText(getApplicationContext(), "Del Aid data", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getApplicationContext(), "Del Aid Data", Toast.LENGTH_SHORT).show();
                 } else {
                     Toast.makeText(getApplicationContext(), "Del Aid Failed", Toast.LENGTH_SHORT).show();
                 }
                 return true;
             case R.id.about:
-                Toast.makeText(getApplicationContext(), "Released under GPL lisence,the phone should be Android api 24 or later ", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getApplicationContext(), "Released under GPL licence,the phone should be Android api 26 or later ", Toast.LENGTH_SHORT).show();
                 return true;
         }
         return super.onOptionsItemSelected(item);
