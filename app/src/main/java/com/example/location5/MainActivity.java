@@ -122,9 +122,8 @@ public class MainActivity extends AppCompatActivity {
             //
             System.out.println("===>" + location.getLongitude() + "|" + location.getLatitude());
             latitude.setText(Double.toString(location.getLatitude()));
-
-
             longtitude.setText(Double.toString(location.getLongitude()));
+			
             //altitude.setText(Double.toString(location.getAltitude()));
             altitude.setText(String.format(Locale.US, "%.6f", location.getAltitude()));
             speed.setText(Float.toString(location.getSpeed()));		//add this for speed info
