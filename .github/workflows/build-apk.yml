@@ -13,11 +13,11 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up JDK 11
+      - name: Set up JDK 17 for SDK manager
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '11'
+          java-version: '17'
 
       - name: Remove local SDK path
         run: rm -f local.properties
@@ -27,6 +27,12 @@ jobs:
 
       - name: Install Android SDK platform
         run: sdkmanager "platforms;android-32" "build-tools;32.0.0"
+
+      - name: Switch to JDK 11 for build
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
