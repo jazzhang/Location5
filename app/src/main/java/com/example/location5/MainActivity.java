@@ -6,6 +6,7 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import android.content.Context;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.text.Spannable;
 import android.text.SpannableString;
@@ -86,6 +87,7 @@ public class MainActivity extends AppCompatActivity {
         int intrinsicHeight = drawable.getIntrinsicHeight();
         int intrinsicWidth = drawable.getIntrinsicWidth();
         int width = intrinsicHeight > 0 ? height * intrinsicWidth / intrinsicHeight : height;
+        drawable.setTint(Color.RED);
         drawable.setBounds(0, 0, width, height);
         SpannableString spannable = new SpannableString(" ");
         spannable.setSpan(new ImageSpan(drawable, ImageSpan.ALIGN_BASELINE),
