@@ -98,6 +98,7 @@ public class SkyPlotView extends View {
     private final Paint tickPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint dialPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint wedgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint wedgeStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint dirPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint cn0Paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -138,8 +139,13 @@ public class SkyPlotView extends View {
         dialPaint.setStyle(Paint.Style.STROKE);
         dialPaint.setStrokeWidth(0.8f * density);
 
-        wedgePaint.setColor(Color.rgb(60, 60, 60));
+        wedgePaint.setColor(Color.rgb(72, 72, 72));
         wedgePaint.setStyle(Paint.Style.FILL);
+
+        wedgeStrokePaint.setColor(Color.rgb(150, 30, 30));
+        wedgeStrokePaint.setStyle(Paint.Style.STROKE);
+        wedgeStrokePaint.setStrokeWidth(1.0f * density);
+        wedgeStrokePaint.setStrokeJoin(Paint.Join.ROUND);
 
         labelPaint.setColor(Color.WHITE);
         labelPaint.setTypeface(Typeface.DEFAULT_BOLD);
@@ -210,7 +216,9 @@ public class SkyPlotView extends View {
         float cx = w / 2f;
         float cy = h / 2f;
         float outerR = diameter / 2f;
-        float plotR = outerR * 0.72f;
+        // Inner dial is slightly shrunk so a thin black gap separates it from the silver bezel
+        float dialK = 0.97f;
+        float plotR = outerR * 0.72f * dialK;
 
         canvas.drawCircle(cx, cy, outerR, bgPaint);
 
@@ -225,45 +233,47 @@ public class SkyPlotView extends View {
         canvas.rotate(-displayAzimuth, cx, cy);
 
         // Full 360° clock-style azimuth tick ring INSIDE the silver bezel:
-        // fine ticks every 2°, long ticks every 10°, bold 3-digit labels every 10°.
-        float tickOuterR = outerR * 0.885f;
+        // fine ticks every 2°, long ticks every 10°, bold labels every 10° (no zero padding).
+        float tickOuterR = outerR * dialK * 0.885f;
         canvas.drawCircle(cx, cy, tickOuterR, dialPaint);
         for (int deg = 0; deg < 360; deg += 2) {
             double rad = Math.toRadians(deg);
             float sin = (float) Math.sin(rad);
             float cos = (float) Math.cos(rad);
-            float r1 = outerR * (deg % 30 == 0 ? 0.825f : (deg % 10 == 0 ? 0.842f : 0.862f));
+            float r1 = outerR * dialK * (deg % 30 == 0 ? 0.825f : (deg % 10 == 0 ? 0.842f : 0.862f));
             canvas.drawLine(cx + r1 * sin, cy - r1 * cos,
                     cx + tickOuterR * sin, cy - tickOuterR * cos, tickPaint);
-            if (deg % 10 == 0 && deg % 45 != 0) {
-                float lr = outerR * 0.775f;
+            if (deg % 10 == 0 && deg % 90 != 0) {
+                float lr = outerR * dialK * 0.775f;
                 canvas.save();
                 canvas.translate(cx + lr * sin, cy - lr * cos);
                 canvas.rotate(deg);
-                canvas.drawText(String.format("%03d", deg), 0, 3.6f * density, labelPaint);
+                canvas.drawText(String.valueOf(deg), 0, 3.6f * density, labelPaint);
                 canvas.restore();
             }
         }
 
-        String[] dirs = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+        String[] dirs = {"N", "E", "S", "W"};
         for (int i = 0; i < dirs.length; i++) {
             canvas.save();
-            canvas.rotate(i * 45, cx, cy);
-            float baseR = outerR * 0.825f;
-            float tipR = outerR * 0.745f;
-            float halfW = outerR * 0.042f;
+            canvas.rotate(i * 90, cx, cy);
+            // Wide base toward the center, sharp apex pointing outward at the tick ring (as in the reference)
+            float baseR = outerR * dialK * 0.745f;
+            float tipR = outerR * dialK * 0.825f;
+            float halfW = outerR * dialK * 0.042f;
             Path wedge = new Path();
             wedge.moveTo(cx - halfW, cy - baseR);
             wedge.lineTo(cx + halfW, cy - baseR);
             wedge.lineTo(cx, cy - tipR);
             wedge.close();
             canvas.drawPath(wedge, wedgePaint);
-            canvas.drawText(dirs[i], cx, cy - outerR * 0.780f + 3.5f * density, dirPaint);
+            canvas.drawPath(wedge, wedgeStrokePaint);
+            canvas.drawText(dirs[i], cx, cy - outerR * dialK * 0.778f + 3.5f * density, dirPaint);
             canvas.restore();
         }
 
         // Red north marker on the rotating dial (matches the large red arrow in the reference)
-        float northR = outerR * 0.875f;
+        float northR = outerR * dialK * 0.875f;
         Path northArrow = new Path();
         northArrow.moveTo(cx, cy - northR - 6 * density);
         northArrow.lineTo(cx - 6 * density, cy - northR + 4 * density);

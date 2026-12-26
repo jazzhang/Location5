@@ -364,9 +364,12 @@ public class MainActivity extends AppCompatActivity {
                         item.put("eph", " -");
                     }
                     int temp = status.getConstellationType(i);
-                    skySats.add(new SkyPlotView.Satellite(temp,
-                            status.getAzimuthDegrees(i), status.getElevationDegrees(i),
-                            status.getCn0DbHz(i), used1));
+                    // Sky plot only shows satellites actually used in the fix
+                    if (used1) {
+                        skySats.add(new SkyPlotView.Satellite(temp,
+                                status.getAzimuthDegrees(i), status.getElevationDegrees(i),
+                                status.getCn0DbHz(i), used1));
+                    }
                     if (temp == 1) countUs++;
                     else if (temp == 3) countRu++;
                     else if (temp == 5) countCn++;
