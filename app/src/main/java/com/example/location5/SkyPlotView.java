@@ -96,6 +96,7 @@ public class SkyPlotView extends View {
     private final Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint gridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint tickPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint dialPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint dirPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint cn0Paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -131,6 +132,10 @@ public class SkyPlotView extends View {
 
         tickPaint.setColor(Color.rgb(210, 210, 210));
         tickPaint.setStrokeWidth(1.0f * density);
+
+        dialPaint.setColor(Color.rgb(110, 110, 110));
+        dialPaint.setStyle(Paint.Style.STROKE);
+        dialPaint.setStrokeWidth(0.8f * density);
 
         labelPaint.setColor(Color.rgb(225, 225, 225));
         labelPaint.setTextSize(9f * density);
@@ -200,7 +205,7 @@ public class SkyPlotView extends View {
         float cx = w / 2f;
         float cy = h / 2f;
         float outerR = diameter / 2f;
-        float plotR = outerR * 0.74f;
+        float plotR = outerR * 0.72f;
 
         canvas.drawCircle(cx, cy, outerR, bgPaint);
 
@@ -214,18 +219,19 @@ public class SkyPlotView extends View {
         canvas.save();
         canvas.rotate(-displayAzimuth, cx, cy);
 
-        // Dense azimuth tick marks (every 5°) and 3-digit labels (every 10°),
-        // rotating together with the dial
+        // Clock-style azimuth tick chapter ring INSIDE the silver bezel:
+        // ticks every 5°, 3-digit labels every 10°, rotating with the dial.
+        float tickOuterR = outerR * 0.885f;
+        canvas.drawCircle(cx, cy, tickOuterR, dialPaint);
         for (int deg = 0; deg < 360; deg += 5) {
             double rad = Math.toRadians(deg);
             float sin = (float) Math.sin(rad);
             float cos = (float) Math.cos(rad);
-            float r1 = outerR * (deg % 30 == 0 ? 0.90f : (deg % 10 == 0 ? 0.93f : 0.95f));
-            float r2 = outerR * 0.975f;
+            float r1 = outerR * (deg % 30 == 0 ? 0.840f : (deg % 10 == 0 ? 0.855f : 0.868f));
             canvas.drawLine(cx + r1 * sin, cy - r1 * cos,
-                    cx + r2 * sin, cy - r2 * cos, tickPaint);
+                    cx + tickOuterR * sin, cy - tickOuterR * cos, tickPaint);
             if (deg % 10 == 0 && deg % 45 != 0) {
-                float lr = outerR * 0.845f;
+                float lr = outerR * 0.785f;
                 canvas.save();
                 canvas.translate(cx + lr * sin, cy - lr * cos);
                 canvas.rotate(deg);
@@ -237,7 +243,7 @@ public class SkyPlotView extends View {
         String[] dirs = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
         for (int i = 0; i < dirs.length; i++) {
             double rad = Math.toRadians(i * 45);
-            float lr = outerR * 0.785f;
+            float lr = outerR * 0.750f;
             canvas.save();
             canvas.translate(cx + lr * (float) Math.sin(rad), cy - lr * (float) Math.cos(rad));
             canvas.rotate(i * 45);
@@ -246,7 +252,7 @@ public class SkyPlotView extends View {
         }
 
         // Red north marker on the rotating dial (matches the large red arrow in the reference)
-        float northR = outerR * 0.925f;
+        float northR = outerR * 0.875f;
         Path northArrow = new Path();
         northArrow.moveTo(cx, cy - northR - 6 * density);
         northArrow.lineTo(cx - 6 * density, cy - northR + 4 * density);
@@ -266,7 +272,7 @@ public class SkyPlotView extends View {
         }
 
         // Satellites
-        int flagSize = (int) (10 * density);
+        int flagSize = (int) (13 * density);
         for (Satellite s : satellites) {
             float el = Math.max(0f, Math.min(90f, s.elevation));
             float r = plotR * (90f - el) / 90f;
