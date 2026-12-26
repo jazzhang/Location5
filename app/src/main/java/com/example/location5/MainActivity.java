@@ -11,6 +11,10 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.style.ImageSpan;
@@ -83,6 +87,44 @@ public class MainActivity extends AppCompatActivity {
     public View listPage;
     public View skyPage;
 
+    private SensorManager sensorManager;
+    private boolean compassRegistered = false;
+
+    private final SensorEventListener compassListener = new SensorEventListener() {
+        private final float[] rotationMatrix = new float[9];
+        private final float[] orientation = new float[3];
+
+        @Override
+        public void onSensorChanged(SensorEvent event) {
+            if (event.sensor.getType() == Sensor.TYPE_ROTATION_VECTOR) {
+                SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values);
+                SensorManager.getOrientation(rotationMatrix, orientation);
+                float azimuth = (float) Math.toDegrees(orientation[0]);
+                if (azimuth < 0) azimuth += 360f;
+                skyPlotView.setAzimuth(azimuth);
+            }
+        }
+
+        @Override
+        public void onAccuracyChanged(Sensor sensor, int accuracy) {
+        }
+    };
+
+    private void registerCompass() {
+        if (sensorManager == null || compassRegistered) return;
+        Sensor rotationSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+        if (rotationSensor != null) {
+            sensorManager.registerListener(compassListener, rotationSensor, SensorManager.SENSOR_DELAY_UI);
+            compassRegistered = true;
+        }
+    }
+
+    private void unregisterCompass() {
+        if (sensorManager == null || !compassRegistered) return;
+        sensorManager.unregisterListener(compassListener);
+        compassRegistered = false;
+    }
+
     public FileOutputStream fw = null;
     public String logpath = "/sdcard/gps_nmea_log";
     private int MY_PERMISSIONS_REQUEST_ACCESS_FINE_LOCATION;
@@ -118,6 +160,7 @@ public class MainActivity extends AppCompatActivity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         locationManager = (LocationManager) this.getSystemService(Context.LOCATION_SERVICE);
+        sensorManager = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
 
 
         latitude = (TextView) findViewById(latitude_value);
@@ -193,6 +236,8 @@ public class MainActivity extends AppCompatActivity {
                 boolean showSky = tab.getPosition() == 1;
                 listPage.setVisibility(showSky ? View.GONE : View.VISIBLE);
                 skyPage.setVisibility(showSky ? View.VISIBLE : View.GONE);
+                if (showSky) registerCompass();
+                else unregisterCompass();
             }
 
             @Override
@@ -210,6 +255,20 @@ public class MainActivity extends AppCompatActivity {
         double min = (Math.abs(value) - deg) * 60.0;
         char hemi = latitude ? (value >= 0 ? 'N' : 'S') : (value >= 0 ? 'E' : 'W');
         return String.format(Locale.US, "%d°%.4f'%c", deg, min, hemi);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (skyPage != null && skyPage.getVisibility() == View.VISIBLE) {
+            registerCompass();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        unregisterCompass();
     }
 
 

@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -40,6 +41,7 @@ public class SkyPlotView extends View {
     }
 
     private List<Satellite> satellites = new ArrayList<>();
+    private float azimuthDegrees = 0f;
     private Bitmap ringBitmap;
     private final Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint gridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -47,6 +49,7 @@ public class SkyPlotView extends View {
     private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint dirPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint cn0Paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint northPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float density;
 
     public SkyPlotView(Context context) {
@@ -70,7 +73,7 @@ public class SkyPlotView extends View {
     private void init() {
         ringBitmap = BitmapFactory.decodeResource(getResources(), R.drawable.sky_sat);
 
-        bgPaint.setColor(Color.rgb(32, 32, 32));
+        bgPaint.setColor(Color.rgb(26, 26, 26));
 
         gridPaint.setColor(Color.rgb(0, 165, 0));
         gridPaint.setStyle(Paint.Style.STROKE);
@@ -80,22 +83,30 @@ public class SkyPlotView extends View {
         tickPaint.setStrokeWidth(1.0f * density);
 
         labelPaint.setColor(Color.rgb(225, 225, 225));
-        labelPaint.setTextSize(10f * density);
+        labelPaint.setTextSize(9f * density);
         labelPaint.setTextAlign(Paint.Align.CENTER);
 
         dirPaint.setColor(Color.WHITE);
         dirPaint.setTypeface(Typeface.DEFAULT_BOLD);
-        dirPaint.setTextSize(13f * density);
+        dirPaint.setTextSize(11f * density);
         dirPaint.setTextAlign(Paint.Align.CENTER);
+
+        northPaint.setColor(Color.rgb(230, 30, 30));
+        northPaint.setStyle(Paint.Style.FILL);
 
         cn0Paint.setColor(Color.rgb(0, 255, 0));
         cn0Paint.setTypeface(Typeface.DEFAULT_BOLD);
-        cn0Paint.setTextSize(11f * density);
+        cn0Paint.setTextSize(13f * density);
         cn0Paint.setTextAlign(Paint.Align.LEFT);
     }
 
     public void setSatellites(List<Satellite> sats) {
         satellites = new ArrayList<>(sats);
+        invalidate();
+    }
+
+    public void setAzimuth(float degrees) {
+        azimuthDegrees = degrees;
         invalidate();
     }
 
@@ -125,7 +136,7 @@ public class SkyPlotView extends View {
         float cx = w / 2f;
         float cy = h / 2f;
         float outerR = diameter / 2f;
-        float plotR = outerR * 0.80f;
+        float plotR = outerR * 0.74f;
 
         canvas.drawCircle(cx, cy, outerR, bgPaint);
 
@@ -135,41 +146,55 @@ public class SkyPlotView extends View {
             canvas.drawBitmap(ringBitmap, null, dst, null);
         }
 
-        // Azimuth ticks and labels around the outer ring
-        for (int deg = 0; deg < 360; deg += 10) {
+        // Rotate the dial and satellites opposite to device heading so N points to true north
+        canvas.save();
+        canvas.rotate(-azimuthDegrees, cx, cy);
+
+        // Dense azimuth tick marks (every 5°) and 3-digit labels (every 10°),
+        // rotating together with the dial
+        for (int deg = 0; deg < 360; deg += 5) {
             double rad = Math.toRadians(deg);
             float sin = (float) Math.sin(rad);
             float cos = (float) Math.cos(rad);
-            boolean major = (deg % 30 == 0);
-            float r1 = outerR * (major ? 0.89f : 0.93f);
-            float r2 = outerR * 0.97f;
+            float r1 = outerR * (deg % 30 == 0 ? 0.90f : (deg % 10 == 0 ? 0.93f : 0.95f));
+            float r2 = outerR * 0.975f;
             canvas.drawLine(cx + r1 * sin, cy - r1 * cos,
                     cx + r2 * sin, cy - r2 * cos, tickPaint);
-            if (major && deg % 90 != 0) {
-                float lr = outerR * 0.83f;
+            if (deg % 10 == 0 && deg % 45 != 0) {
+                float lr = outerR * 0.845f;
                 canvas.save();
                 canvas.translate(cx + lr * sin, cy - lr * cos);
                 canvas.rotate(deg);
-                canvas.drawText(String.format("%03d", deg), 0, 3.5f * density, labelPaint);
+                canvas.drawText(String.format("%03d", deg), 0, 3.2f * density, labelPaint);
                 canvas.restore();
             }
         }
 
-        String[] dirs = {"N", "E", "S", "W"};
-        for (int i = 0; i < 4; i++) {
-            double rad = Math.toRadians(i * 90);
-            float lr = outerR * 0.83f;
-            canvas.drawText(dirs[i],
-                    cx + lr * (float) Math.sin(rad),
-                    cy - lr * (float) Math.cos(rad) + 4.5f * density,
-                    dirPaint);
+        String[] dirs = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+        for (int i = 0; i < dirs.length; i++) {
+            double rad = Math.toRadians(i * 45);
+            float lr = outerR * 0.785f;
+            canvas.save();
+            canvas.translate(cx + lr * (float) Math.sin(rad), cy - lr * (float) Math.cos(rad));
+            canvas.rotate(i * 45);
+            canvas.drawText(dirs[i], 0, 3.5f * density, dirPaint);
+            canvas.restore();
         }
+
+        // Red north marker on the rotating dial (matches the large red arrow in the reference)
+        float northR = outerR * 0.925f;
+        Path northArrow = new Path();
+        northArrow.moveTo(cx, cy - northR - 6 * density);
+        northArrow.lineTo(cx - 6 * density, cy - northR + 4 * density);
+        northArrow.lineTo(cx + 6 * density, cy - northR + 4 * density);
+        northArrow.close();
+        canvas.drawPath(northArrow, northPaint);
 
         // Elevation rings (30°, 60° and horizon 0°) and azimuth spokes
         for (int i = 1; i <= 3; i++) {
             canvas.drawCircle(cx, cy, plotR * i / 3f, gridPaint);
         }
-        for (int deg = 0; deg < 360; deg += 30) {
+        for (int deg = 0; deg < 360; deg += 60) {
             double rad = Math.toRadians(deg);
             canvas.drawLine(cx, cy,
                     cx + plotR * (float) Math.sin(rad),
@@ -177,7 +202,7 @@ public class SkyPlotView extends View {
         }
 
         // Satellites
-        int flagSize = (int) (14 * density);
+        int flagSize = (int) (10 * density);
         for (Satellite s : satellites) {
             float el = Math.max(0f, Math.min(90f, s.elevation));
             float r = plotR * (90f - el) / 90f;
@@ -192,7 +217,8 @@ public class SkyPlotView extends View {
                 flag.draw(canvas);
             }
             canvas.drawText(String.format("%.0f", s.cn0),
-                    x + flagSize / 2f + 1.5f * density, y + 4f * density, cn0Paint);
+                    x + flagSize / 2f + 2 * density, y + 4.5f * density, cn0Paint);
         }
+        canvas.restore();
     }
 }
