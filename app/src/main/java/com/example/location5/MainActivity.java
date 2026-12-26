@@ -3,6 +3,7 @@ package com.example.location5;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
+import com.google.android.material.tabs.TabLayout;
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.ImageViewCompat;
 
@@ -72,6 +73,15 @@ public class MainActivity extends AppCompatActivity {
     public ListView SVinfo_listView;
     public ArrayList<Map<String, Object>> svData = new ArrayList<Map<String, Object>>();
     public SimpleAdapter adapter;
+
+    public SkyPlotView skyPlotView;
+    public TextView satUsCount;
+    public TextView satRuCount;
+    public TextView satCnCount;
+    public TextView satEuCount;
+    public TextView wgs84Value;
+    public View listPage;
+    public View skyPage;
 
     public FileOutputStream fw = null;
     public String logpath = "/sdcard/gps_nmea_log";
@@ -164,6 +174,42 @@ public class MainActivity extends AppCompatActivity {
             }
         };
         SVinfo_listView.setAdapter(adapter);
+
+        listPage = findViewById(R.id.list_page);
+        skyPage = findViewById(R.id.sky_page);
+        skyPlotView = findViewById(R.id.sky_plot);
+        satUsCount = (TextView) findViewById(R.id.sat_us_count);
+        satRuCount = (TextView) findViewById(R.id.sat_ru_count);
+        satCnCount = (TextView) findViewById(R.id.sat_cn_count);
+        satEuCount = (TextView) findViewById(R.id.sat_eu_count);
+        wgs84Value = (TextView) findViewById(R.id.wgs84_value);
+
+        TabLayout tabs = findViewById(R.id.tabs);
+        tabs.addTab(tabs.newTab().setText("卫星列表"));
+        tabs.addTab(tabs.newTab().setText("天空图"));
+        tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab tab) {
+                boolean showSky = tab.getPosition() == 1;
+                listPage.setVisibility(showSky ? View.GONE : View.VISIBLE);
+                skyPage.setVisibility(showSky ? View.VISIBLE : View.GONE);
+            }
+
+            @Override
+            public void onTabUnselected(TabLayout.Tab tab) {
+            }
+
+            @Override
+            public void onTabReselected(TabLayout.Tab tab) {
+            }
+        });
+    }
+
+    private String formatDMS(double value, boolean latitude) {
+        int deg = (int) Math.floor(Math.abs(value));
+        double min = (Math.abs(value) - deg) * 60.0;
+        char hemi = latitude ? (value >= 0 ? 'N' : 'S') : (value >= 0 ? 'E' : 'W');
+        return String.format(Locale.US, "%d°%.4f'%c", deg, min, hemi);
     }
 
 
@@ -179,6 +225,8 @@ public class MainActivity extends AppCompatActivity {
             //altitude.setText(Double.toString(location.getAltitude()));
             altitude.setText(String.format(Locale.US, "%.6f", location.getAltitude()));
             speed.setText(Float.toString(location.getSpeed()));		//add this for speed info
+            wgs84Value.setText(formatDMS(location.getLatitude(), true) + "  "
+                    + formatDMS(location.getLongitude(), false));
             //textView_position.setText("Long :" + location.getLongitude() + "\n" + "Lat  :" + location.getLatitude()
             //        + "\n" + "Alti :" + location.getAltitude());
         }
@@ -228,6 +276,8 @@ public class MainActivity extends AppCompatActivity {
 
                 int SV_total = status.getSatelliteCount();
                 int in_used = 0;
+                ArrayList<SkyPlotView.Satellite> skySats = new ArrayList<SkyPlotView.Satellite>();
+                int countUs = 0, countRu = 0, countCn = 0, countEu = 0;
                 for (int i = 0; i < SV_total; i++) {
                     Map<String, Object> item = new HashMap<String, Object>();
                     //item.put("prn", Integer.toString(status.getSvid(i)));   //prn
@@ -255,6 +305,13 @@ public class MainActivity extends AppCompatActivity {
                         item.put("eph", " -");
                     }
                     int temp = status.getConstellationType(i);
+                    skySats.add(new SkyPlotView.Satellite(temp,
+                            status.getAzimuthDegrees(i), status.getElevationDegrees(i),
+                            status.getCn0DbHz(i), used1));
+                    if (temp == 1) countUs++;
+                    else if (temp == 3) countRu++;
+                    else if (temp == 5) countCn++;
+                    else if (temp == 6) countEu++;
                     //System.out.println("<<<<<<<<<<<<<<<<<<<<<<");
                     //System.out.println(Float.toString(status.getCarrierFrequencyHz(i)/1000000));
                     //System.out.println("<<<<<<<<<<<<<<<<<<<<<<");
@@ -304,6 +361,11 @@ public class MainActivity extends AppCompatActivity {
                 adapter.notifyDataSetChanged();
                 //update inused/total in UI
                 inused_total.setText(Integer.toString(in_used) + "/" + Integer.toString(SV_total));
+                skyPlotView.setSatellites(skySats);
+                satUsCount.setText(Integer.toString(countUs));
+                satRuCount.setText(Integer.toString(countRu));
+                satCnCount.setText(Integer.toString(countCn));
+                satEuCount.setText(Integer.toString(countEu));
 
             }
         }
@@ -316,6 +378,14 @@ public class MainActivity extends AppCompatActivity {
         this.TTFF.setText("0");
         this.inused_total.setText("0/0");
         this.speed.setText("0");
+        if (skyPlotView != null) {
+            skyPlotView.setSatellites(new ArrayList<SkyPlotView.Satellite>());
+            satUsCount.setText("0");
+            satRuCount.setText("0");
+            satCnCount.setText("0");
+            satEuCount.setText("0");
+            wgs84Value.setText("--");
+        }
     }
 
     private GnssMeasurementsEvent.Callback eventlister = new GnssMeasurementsEvent.Callback() {
