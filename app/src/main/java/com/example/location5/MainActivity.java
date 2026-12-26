@@ -99,8 +99,8 @@ public class MainActivity extends AppCompatActivity {
         item.put("snr", "SNR");
         item.put("band", "BAND");
         item.put("el", "EL");
-        item.put("az", "AZ");
-        item.put("alm", "Alm");
+        item.put("az", R.mipmap.ic_azimuth);
+        item.put("alm", R.mipmap.ic_elevation);
         item.put("eph", "Eph");
         item.put("used_in_fix", R.mipmap.ic_selected);
         svData.add(item);
@@ -167,8 +167,8 @@ public class MainActivity extends AppCompatActivity {
                 item1.put("snr", "SNR");
                 item1.put("band", "BAND");
                 item1.put("el", "EL");
-                item1.put("az", "AZ");
-                item1.put("alm", "Alm");
+				item1.put("az", R.mipmap.ic_azimuth);
+				item1.put("alm", R.mipmap.ic_elevation);
                 item1.put("eph", "Eph");
                 item1.put("used_in_fix", R.mipmap.ic_selected);
 
