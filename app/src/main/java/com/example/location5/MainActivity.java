@@ -3,8 +3,13 @@ package com.example.location5;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import android.content.Context;
+import android.graphics.drawable.Drawable;
+import android.text.Spannable;
+import android.text.SpannableString;
+import android.text.style.ImageSpan;
 
 import android.location.GnssMeasurement;
 import android.location.GnssMeasurementsEvent;
@@ -18,6 +23,7 @@ import android.util.Log;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
 import android.view.WindowManager;
 import android.widget.ListView;
 import android.widget.SimpleAdapter;
@@ -70,6 +76,22 @@ public class MainActivity extends AppCompatActivity {
             "android.permission.ACCESS_COARSE_LOCATION",
             "android.permission.WRITE_EXTERNAL_STORAGE"};
 
+    private SpannableString iconSpannable(int resId) {
+        Drawable drawable = ContextCompat.getDrawable(this, resId);
+        if (drawable == null) {
+            return new SpannableString("");
+        }
+        int height = (int) (20 * getResources().getDisplayMetrics().density);
+        int intrinsicHeight = drawable.getIntrinsicHeight();
+        int intrinsicWidth = drawable.getIntrinsicWidth();
+        int width = intrinsicHeight > 0 ? height * intrinsicWidth / intrinsicHeight : height;
+        drawable.setBounds(0, 0, width, height);
+        SpannableString spannable = new SpannableString(" ");
+        spannable.setSpan(new ImageSpan(drawable, ImageSpan.ALIGN_BASELINE),
+                0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return spannable;
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -99,8 +121,8 @@ public class MainActivity extends AppCompatActivity {
         item.put("snr", "SNR");
         item.put("band", "BAND");
         item.put("el", "EL");
-        item.put("az", R.mipmap.ic_azimuth);
-        item.put("alm", R.mipmap.ic_elevation);
+        item.put("az", iconSpannable(R.mipmap.ic_azimuth));
+        item.put("alm", iconSpannable(R.mipmap.ic_elevation));
         item.put("eph", "Eph");
         item.put("used_in_fix", R.mipmap.ic_selected);
         svData.add(item);
@@ -110,7 +132,16 @@ public class MainActivity extends AppCompatActivity {
                 svData,
                 R.layout.list_item,
                 new String[]{"prn", "snr", "band","el", "az", "alm","eph","flag", "used_in_fix"},
-                new int[]{R.id.prn, R.id.snr, R.id.band, R.id.el, R.id.az, R.id.alm, R.id.eph, R.id.flag, R.id.used_in_fix});
+                new int[]{R.id.prn, R.id.snr, R.id.band, R.id.el, R.id.az, R.id.alm, R.id.eph, R.id.flag, R.id.used_in_fix}) {
+            @Override
+            protected void setViewValue(View view, Object data, String textRepresentation) {
+                if (view instanceof TextView && data instanceof CharSequence) {
+                    ((TextView) view).setText((CharSequence) data);
+                } else {
+                    super.setViewValue(view, data, textRepresentation);
+                }
+            }
+        };
         SVinfo_listView.setAdapter(adapter);
     }
 
@@ -167,8 +198,8 @@ public class MainActivity extends AppCompatActivity {
                 item1.put("snr", "SNR");
                 item1.put("band", "BAND");
                 item1.put("el", "EL");
-				item1.put("az", R.mipmap.ic_azimuth);
-				item1.put("alm", R.mipmap.ic_elevation);
+				item1.put("az", iconSpannable(R.mipmap.ic_azimuth));
+				item1.put("alm", iconSpannable(R.mipmap.ic_elevation));
                 item1.put("eph", "Eph");
                 item1.put("used_in_fix", R.mipmap.ic_selected);
 
