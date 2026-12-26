@@ -4,13 +4,14 @@ package com.example.location5;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.ImageViewCompat;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.text.Spannable;
 import android.text.SpannableString;
-import android.text.SpannableStringBuilder;
 import android.text.style.ImageSpan;
 
 import android.location.GnssMeasurement;
@@ -29,6 +30,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.SimpleAdapter;
 import android.widget.TextView;
@@ -143,20 +145,20 @@ public class MainActivity extends AppCompatActivity {
                 TextView elView = (TextView) view.findViewById(R.id.el);
                 TextView azView = (TextView) view.findViewById(R.id.az);
                 TextView almView = (TextView) view.findViewById(R.id.alm);
+                ImageView usedView = (ImageView) view.findViewById(R.id.used_in_fix);
                 if (position == 0) {
-                    int height = Math.round(azView.getTextSize());
+                    int height = Math.round(elView.getTextSize());
                     elView.setGravity(Gravity.CENTER);
                     azView.setGravity(Gravity.CENTER);
                     almView.setGravity(Gravity.NO_GRAVITY);
-                    elView.setText(iconSpannable(R.mipmap.ic_azimuth, height));
-                    SpannableStringBuilder elHeader = new SpannableStringBuilder(
-                            iconSpannable(R.mipmap.ic_elevation, height));
-                    elHeader.append(" EL");
-                    azView.setText(elHeader);
+                    elView.setText(iconSpannable(R.mipmap.ic_elevation, height));
+                    azView.setText(iconSpannable(R.mipmap.ic_azimuth, height));
+                    ImageViewCompat.setImageTintList(usedView, ColorStateList.valueOf(Color.RED));
                 } else {
                     elView.setGravity(Gravity.NO_GRAVITY);
                     azView.setGravity(Gravity.NO_GRAVITY);
                     almView.setGravity(Gravity.NO_GRAVITY);
+                    ImageViewCompat.setImageTintList(usedView, null);
                 }
                 return view;
             }
@@ -230,8 +232,8 @@ public class MainActivity extends AppCompatActivity {
                     Map<String, Object> item = new HashMap<String, Object>();
                     //item.put("prn", Integer.toString(status.getSvid(i)));   //prn
                     item.put("snr", Float.toString(status.getCn0DbHz(i)));
-                    item.put("el", String.format("%.0f", status.getAzimuthDegrees(i)) + "°");
-                    item.put("az", String.format("%.0f", status.getElevationDegrees(i)) + "°");
+                    item.put("el", String.format("%.0f", status.getElevationDegrees(i)) + "°");
+                    item.put("az", String.format("%.0f", status.getAzimuthDegrees(i)) + "°");
                     //item.put("used_in_fix", Boolean.toString(status.usedInFix(i)));
                     boolean used1 = status.usedInFix(i);
                     if (used1) {
