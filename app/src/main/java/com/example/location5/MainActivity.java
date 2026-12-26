@@ -24,6 +24,7 @@ import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.ListView;
 import android.widget.SimpleAdapter;
@@ -121,8 +122,8 @@ public class MainActivity extends AppCompatActivity {
         item.put("snr", "SNR");
         item.put("band", "BAND");
         item.put("el", "EL");
-        item.put("az", iconSpannable(R.mipmap.ic_azimuth));
-        item.put("alm", iconSpannable(R.mipmap.ic_elevation));
+        item.put("az", "");
+        item.put("alm", "");
         item.put("eph", "Eph");
         item.put("used_in_fix", R.mipmap.ic_selected);
         svData.add(item);
@@ -134,12 +135,13 @@ public class MainActivity extends AppCompatActivity {
                 new String[]{"prn", "snr", "band","el", "az", "alm","eph","flag", "used_in_fix"},
                 new int[]{R.id.prn, R.id.snr, R.id.band, R.id.el, R.id.az, R.id.alm, R.id.eph, R.id.flag, R.id.used_in_fix}) {
             @Override
-            protected void setViewValue(View view, Object data, String textRepresentation) {
-                if (view instanceof TextView && data instanceof CharSequence) {
-                    ((TextView) view).setText((CharSequence) data);
-                } else {
-                    super.setViewValue(view, data, textRepresentation);
+            public View getView(int position, View convertView, ViewGroup parent) {
+                View view = super.getView(position, convertView, parent);
+                if (position == 0) {
+                    ((TextView) view.findViewById(R.id.az)).setText(iconSpannable(R.mipmap.ic_azimuth));
+                    ((TextView) view.findViewById(R.id.alm)).setText(iconSpannable(R.mipmap.ic_elevation));
                 }
+                return view;
             }
         };
         SVinfo_listView.setAdapter(adapter);
@@ -198,8 +200,8 @@ public class MainActivity extends AppCompatActivity {
                 item1.put("snr", "SNR");
                 item1.put("band", "BAND");
                 item1.put("el", "EL");
-				item1.put("az", iconSpannable(R.mipmap.ic_azimuth));
-				item1.put("alm", iconSpannable(R.mipmap.ic_elevation));
+				item1.put("az", "");
+				item1.put("alm", "");
                 item1.put("eph", "Eph");
                 item1.put("used_in_fix", R.mipmap.ic_selected);
 
