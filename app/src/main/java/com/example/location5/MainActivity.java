@@ -10,6 +10,7 @@ import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.text.Spannable;
 import android.text.SpannableString;
+import android.text.SpannableStringBuilder;
 import android.text.style.ImageSpan;
 
 import android.location.GnssMeasurement;
@@ -123,9 +124,9 @@ public class MainActivity extends AppCompatActivity {
         item.put("prn", "PRN");
         item.put("snr", "SNR");
         item.put("band", "BAND");
-        item.put("el", "EL");
+        item.put("el", "");
         item.put("az", "");
-        item.put("alm", "");
+        item.put("alm", "Alm");
         item.put("eph", "Eph");
         item.put("used_in_fix", R.mipmap.ic_selected);
         svData.add(item);
@@ -139,15 +140,21 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public View getView(int position, View convertView, ViewGroup parent) {
                 View view = super.getView(position, convertView, parent);
+                TextView elView = (TextView) view.findViewById(R.id.el);
                 TextView azView = (TextView) view.findViewById(R.id.az);
                 TextView almView = (TextView) view.findViewById(R.id.alm);
                 if (position == 0) {
                     int height = Math.round(azView.getTextSize());
+                    elView.setGravity(Gravity.CENTER);
                     azView.setGravity(Gravity.CENTER);
-                    almView.setGravity(Gravity.CENTER);
-                    azView.setText(iconSpannable(R.mipmap.ic_azimuth, height));
-                    almView.setText(iconSpannable(R.mipmap.ic_elevation, height));
+                    almView.setGravity(Gravity.NO_GRAVITY);
+                    elView.setText(iconSpannable(R.mipmap.ic_azimuth, height));
+                    SpannableStringBuilder elHeader = new SpannableStringBuilder(
+                            iconSpannable(R.mipmap.ic_elevation, height));
+                    elHeader.append(" EL");
+                    azView.setText(elHeader);
                 } else {
+                    elView.setGravity(Gravity.NO_GRAVITY);
                     azView.setGravity(Gravity.NO_GRAVITY);
                     almView.setGravity(Gravity.NO_GRAVITY);
                 }
@@ -209,9 +216,9 @@ public class MainActivity extends AppCompatActivity {
                 item1.put("prn", "PRN");
                 item1.put("snr", "SNR");
                 item1.put("band", "BAND");
-                item1.put("el", "EL");
-				item1.put("az", "");
-				item1.put("alm", "");
+                item1.put("el", "");
+                item1.put("az", "");
+                item1.put("alm", "Alm");
                 item1.put("eph", "Eph");
                 item1.put("used_in_fix", R.mipmap.ic_selected);
 
@@ -223,8 +230,8 @@ public class MainActivity extends AppCompatActivity {
                     Map<String, Object> item = new HashMap<String, Object>();
                     //item.put("prn", Integer.toString(status.getSvid(i)));   //prn
                     item.put("snr", Float.toString(status.getCn0DbHz(i)));
-                    item.put("el", String.format("%.0f", status.getElevationDegrees(i)) + "°");
-                    item.put("az", String.format("%.0f", status.getAzimuthDegrees(i)) + "°");
+                    item.put("el", String.format("%.0f", status.getAzimuthDegrees(i)) + "°");
+                    item.put("az", String.format("%.0f", status.getElevationDegrees(i)) + "°");
                     //item.put("used_in_fix", Boolean.toString(status.usedInFix(i)));
                     boolean used1 = status.usedInFix(i);
                     if (used1) {
