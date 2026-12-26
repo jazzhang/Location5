@@ -21,6 +21,7 @@ import android.location.LocationManager;
 import android.os.Bundle;
 
 import android.util.Log;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -78,19 +79,18 @@ public class MainActivity extends AppCompatActivity {
             "android.permission.ACCESS_COARSE_LOCATION",
             "android.permission.WRITE_EXTERNAL_STORAGE"};
 
-    private SpannableString iconSpannable(int resId) {
+    private SpannableString iconSpannable(int resId, int height) {
         Drawable drawable = ContextCompat.getDrawable(this, resId);
-        if (drawable == null) {
+        if (drawable == null || height <= 0) {
             return new SpannableString("");
         }
-        int height = (int) (20 * getResources().getDisplayMetrics().density);
         int intrinsicHeight = drawable.getIntrinsicHeight();
         int intrinsicWidth = drawable.getIntrinsicWidth();
         int width = intrinsicHeight > 0 ? height * intrinsicWidth / intrinsicHeight : height;
         drawable.setTint(Color.RED);
         drawable.setBounds(0, 0, width, height);
         SpannableString spannable = new SpannableString(" ");
-        spannable.setSpan(new ImageSpan(drawable, ImageSpan.ALIGN_BASELINE),
+        spannable.setSpan(new ImageSpan(drawable, ImageSpan.ALIGN_CENTER),
                 0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         return spannable;
     }
@@ -139,9 +139,17 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public View getView(int position, View convertView, ViewGroup parent) {
                 View view = super.getView(position, convertView, parent);
+                TextView azView = (TextView) view.findViewById(R.id.az);
+                TextView almView = (TextView) view.findViewById(R.id.alm);
                 if (position == 0) {
-                    ((TextView) view.findViewById(R.id.az)).setText(iconSpannable(R.mipmap.ic_azimuth));
-                    ((TextView) view.findViewById(R.id.alm)).setText(iconSpannable(R.mipmap.ic_elevation));
+                    int height = Math.round(azView.getTextSize());
+                    azView.setGravity(Gravity.CENTER);
+                    almView.setGravity(Gravity.CENTER);
+                    azView.setText(iconSpannable(R.mipmap.ic_azimuth, height));
+                    almView.setText(iconSpannable(R.mipmap.ic_elevation, height));
+                } else {
+                    azView.setGravity(Gravity.NO_GRAVITY);
+                    almView.setGravity(Gravity.NO_GRAVITY);
                 }
                 return view;
             }
