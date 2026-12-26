@@ -11,6 +11,7 @@ import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
+import android.view.Choreographer;
 import android.view.View;
 
 import androidx.core.content.ContextCompat;
@@ -40,8 +41,57 @@ public class SkyPlotView extends View {
         }
     }
 
+    // Smooth heading follow: capped angular speed + exponential ease-out,
+    // so quick turns move calmly and always settle exactly on the target heading.
+    private static final float MAX_ROTATION_SPEED = 110f;   // degrees per second
+    private static final float ROTATION_SMOOTH_RATE = 6.5f; // approach rate per second
+    private static final float ROTATION_SETTLE_DELTA = 0.08f;
+
     private List<Satellite> satellites = new ArrayList<>();
-    private float azimuthDegrees = 0f;
+    private float targetAzimuth = 0f;
+    private float displayAzimuth = 0f;
+    private boolean rotating = false;
+    private long lastFrameTimeNanos = 0L;
+    private final Choreographer.FrameCallback rotationFrameCallback = new Choreographer.FrameCallback() {
+        @Override
+        public void doFrame(long frameTimeNanos) {
+            if (lastFrameTimeNanos == 0L) {
+                lastFrameTimeNanos = frameTimeNanos;
+                Choreographer.getInstance().postFrameCallback(this);
+                return;
+            }
+            float dt = (frameTimeNanos - lastFrameTimeNanos) / 1_000_000_000f;
+            lastFrameTimeNanos = frameTimeNanos;
+            if (dt > 0.05f) dt = 0.05f;
+
+            float delta = shortestAngleDelta(displayAzimuth, targetAzimuth);
+            float absDelta = Math.abs(delta);
+            if (absDelta <= ROTATION_SETTLE_DELTA) {
+                displayAzimuth = targetAzimuth;
+                rotating = false;
+                lastFrameTimeNanos = 0L;
+                invalidate();
+                return;
+            }
+            float step = Math.min(MAX_ROTATION_SPEED * dt,
+                    absDelta * Math.min(1f, ROTATION_SMOOTH_RATE * dt));
+            displayAzimuth = normalizeAngle(displayAzimuth + Math.copySign(step, delta));
+            invalidate();
+            Choreographer.getInstance().postFrameCallback(this);
+        }
+    };
+
+    private static float normalizeAngle(float degrees) {
+        float a = degrees % 360f;
+        return a < 0f ? a + 360f : a;
+    }
+
+    private static float shortestAngleDelta(float from, float to) {
+        float d = (to - from + 180f) % 360f;
+        if (d < 0f) d += 360f;
+        return d - 180f;
+    }
+
     private Bitmap ringBitmap;
     private final Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint gridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -106,8 +156,22 @@ public class SkyPlotView extends View {
     }
 
     public void setAzimuth(float degrees) {
-        azimuthDegrees = degrees;
-        invalidate();
+        targetAzimuth = normalizeAngle(degrees);
+        if (!rotating) {
+            rotating = true;
+            lastFrameTimeNanos = 0L;
+            Choreographer.getInstance().postFrameCallback(rotationFrameCallback);
+        }
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+        if (rotating) {
+            Choreographer.getInstance().removeFrameCallback(rotationFrameCallback);
+            rotating = false;
+            lastFrameTimeNanos = 0L;
+        }
     }
 
     public static int flagRes(int constellation) {
@@ -148,7 +212,7 @@ public class SkyPlotView extends View {
 
         // Rotate the dial and satellites opposite to device heading so N points to true north
         canvas.save();
-        canvas.rotate(-azimuthDegrees, cx, cy);
+        canvas.rotate(-displayAzimuth, cx, cy);
 
         // Dense azimuth tick marks (every 5°) and 3-digit labels (every 10°),
         // rotating together with the dial
