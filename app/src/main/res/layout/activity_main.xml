@@ -161,6 +161,7 @@
             android:id="@+id/sky_page"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:background="@drawable/bg_sky"
             android:orientation="vertical"
             android:visibility="gone">
 
@@ -180,8 +181,11 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:background="@drawable/bg_stat_card"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:padding="6dp"
+                    android:layout_margin="3dp">
 
                     <ImageView
                         android:layout_width="24dp"
@@ -203,8 +207,11 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:background="@drawable/bg_stat_card"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:padding="6dp"
+                    android:layout_margin="3dp">
 
                     <ImageView
                         android:layout_width="24dp"
@@ -226,8 +233,11 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:background="@drawable/bg_stat_card"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:padding="6dp"
+                    android:layout_margin="3dp">
 
                     <ImageView
                         android:layout_width="24dp"
@@ -249,8 +259,11 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:background="@drawable/bg_stat_card"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:padding="6dp"
+                    android:layout_margin="3dp">
 
                     <ImageView
                         android:layout_width="24dp"
@@ -273,9 +286,10 @@
                 android:id="@+id/wgs84_value"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="#222222"
+                android:layout_margin="3dp"
+                android:background="@drawable/bg_stat_card"
                 android:gravity="center"
-                android:padding="6dp"
+                android:padding="8dp"
                 android:text="--"
                 android:textColor="#FFFFFF"
                 android:textSize="16sp"

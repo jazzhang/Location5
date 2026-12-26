@@ -70,7 +70,7 @@ public class SkyPlotView extends View {
     private void init() {
         ringBitmap = BitmapFactory.decodeResource(getResources(), R.drawable.sky_sat);
 
-        bgPaint.setColor(Color.rgb(24, 24, 24));
+        bgPaint.setColor(Color.rgb(32, 32, 32));
 
         gridPaint.setColor(Color.rgb(0, 165, 0));
         gridPaint.setStyle(Paint.Style.STROKE);
@@ -127,7 +127,6 @@ public class SkyPlotView extends View {
         float outerR = diameter / 2f;
         float plotR = outerR * 0.80f;
 
-        canvas.drawColor(Color.rgb(18, 18, 18));
         canvas.drawCircle(cx, cy, outerR, bgPaint);
 
         if (ringBitmap != null) {
