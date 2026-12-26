@@ -90,7 +90,7 @@ public class SkyPlotView extends View {
 
         cn0Paint.setColor(Color.rgb(0, 255, 0));
         cn0Paint.setTypeface(Typeface.DEFAULT_BOLD);
-        cn0Paint.setTextSize(13f * density);
+        cn0Paint.setTextSize(11f * density);
         cn0Paint.setTextAlign(Paint.Align.LEFT);
     }
 
@@ -177,7 +177,7 @@ public class SkyPlotView extends View {
         }
 
         // Satellites
-        int flagSize = (int) (20 * density);
+        int flagSize = (int) (14 * density);
         for (Satellite s : satellites) {
             float el = Math.max(0f, Math.min(90f, s.elevation));
             float r = plotR * (90f - el) / 90f;
@@ -192,7 +192,7 @@ public class SkyPlotView extends View {
                 flag.draw(canvas);
             }
             canvas.drawText(String.format("%.0f", s.cn0),
-                    x + flagSize / 2f + 2 * density, y + 4.5f * density, cn0Paint);
+                    x + flagSize / 2f + 1.5f * density, y + 4f * density, cn0Paint);
         }
     }
 }
