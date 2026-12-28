@@ -199,8 +199,18 @@ public class MainActivity extends AppCompatActivity {
                 TextView azView = (TextView) view.findViewById(R.id.az);
                 TextView almView = (TextView) view.findViewById(R.id.alm);
                 ImageView usedView = (ImageView) view.findViewById(R.id.used_in_fix);
+                // Scale the used-in-fix checkmark to the same height as the header
+                // azimuth/elevation icons, in both the header row and data rows.
+                int iconHeight = Math.round(elView.getTextSize());
+                ViewGroup.LayoutParams usedParams = usedView.getLayoutParams();
+                if (usedParams != null && usedParams.height > iconHeight) {
+                    int pad = (usedParams.height - iconHeight) / 2;
+                    usedView.setPadding(pad, pad, pad, pad);
+                } else {
+                    usedView.setPadding(0, 0, 0, 0);
+                }
                 if (position == 0) {
-                    int height = Math.round(elView.getTextSize());
+                    int height = iconHeight;
                     elView.setGravity(Gravity.CENTER);
                     azView.setGravity(Gravity.CENTER);
                     almView.setGravity(Gravity.NO_GRAVITY);
